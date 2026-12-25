@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BioForge — Free Link in Bio for Everyone</title>
+<meta name="description" content="BioForge: claim your username, build a beautiful link-in-bio page with themes, music, effects and social logos — every feature free.">
+<meta property="og:title" content="BioForge"><meta property="og:description" content="One link for everything you are. Free forever.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='24' fill='%237c3aed'/%3E%3Cpath d='M28 38 L22 16 L44 28 M72 38 L78 16 L56 28' fill='%23111'/%3E%3Ccircle cx='50' cy='56' r='30' fill='%23111'/%3E%3Ccircle cx='40' cy='54' r='4' fill='%23fbbf24'/%3E%3Ccircle cx='60' cy='54' r='4' fill='%23fbbf24'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800;900&family=Space+Grotesk:wght@500;700&family=Playfair+Display:wght@700;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box;margin:0}body{font-family:Inter,system-ui,sans-serif;background:#07070c;color:#f4f4f8;min-height:100vh}
+a{color:inherit}button,input,select,textarea{font:inherit}button{cursor:pointer}
+.nav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 5vw;position:sticky;top:0;background:rgba(7,7,12,.86);backdrop-filter:blur(14px);z-index:50;border-bottom:1px solid #ffffff14;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:900;font-size:23px;text-decoration:none}
+.logo .mark{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#7c3aed,#ec4899);display:grid;place-items:center}
+.logo b{background:linear-gradient(90deg,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav nav{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.nav button,.langsel{background:transparent;color:#cfd0da;border:0;padding:9px 12px;border-radius:99px;font-weight:600}
+.langsel{background:#12121c;border:1px solid #ffffff22}
+.btn{background:linear-gradient(90deg,#7c3aed,#ec4899);color:#fff!important;border:0;padding:11px 18px;border-radius:99px;font-weight:800}
+.btn.ghost{background:#ffffff12;border:1px solid #ffffff22}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.wrap{max-width:1180px;margin:auto;padding:30px 5vw 80px}.hidden{display:none!important}
+.hero{text-align:center;padding:52px 0 30px}.pill{display:inline-block;border:1px solid #ffffff2a;background:#ffffff0d;padding:7px 14px;border-radius:99px;font-size:13px;font-weight:700}
+.hero h1{font-size:clamp(42px,8vw,86px);line-height:.96;letter-spacing:-2px;margin:22px 0}
+.hero h1 em{font-style:normal;background:linear-gradient(90deg,#a78bfa,#f472b6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:#b9bac7;max-width:650px;margin:auto;font-size:18px;line-height:1.6}
+.claim{display:flex;max-width:580px;margin:28px auto 8px;background:#12121c;border:1px solid #ffffff22;border-radius:99px;padding:6px}
+.claim span{align-self:center;padding-inline-start:16px;color:#9a9bab;font-weight:700;white-space:nowrap}
+.claim input{flex:1;background:none;border:0;color:#fff;outline:0;padding:12px 6px;min-width:0}
+.msg{min-height:24px;font-weight:700}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,80px);background:#16a34a;color:#fff;font-weight:800;padding:13px 20px;border-radius:999px;box-shadow:0 10px 30px #0009;z-index:9999;opacity:0;transition:.3s;max-width:92vw;text-align:center;pointer-events:none}
+#toast.show{transform:translate(-50%,0);opacity:1}
+#shareLink{margin-top:6px;font-size:15px;-webkit-user-select:text;user-select:text}.ok{color:#3ee6a8}.bad{color:#fb7185}.muted{color:#a9aab8;line-height:1.6}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px;margin-top:32px}
+.card{background:#10101a;border:1px solid #ffffff16;border-radius:22px;padding:24px}.card p{color:#a9aab8;line-height:1.55;font-size:14px;margin-top:8px}
+.tag{display:inline-block;background:#16c78422;color:#3ee6a8;border-radius:99px;padding:3px 10px;font-size:12px;font-weight:800;margin-bottom:12px}
+.panel{background:#10101a;border:1px solid #ffffff16;border-radius:22px;padding:24px;max-width:520px;margin:30px auto}
+label{display:block;font-size:13px;font-weight:700;color:#c6c7d2;margin:14px 0 6px}
+input[type=text],input[type=email],input[type=password],input[type=url],textarea,select{width:100%;background:#0a0a13;border:1px solid #ffffff20;color:#fff;border-radius:12px;padding:11px 12px;outline:0}
+textarea{min-height:70px;resize:vertical}input[type=color]{width:100%;height:42px;background:none;border:1px solid #ffffff20;border-radius:12px}
+input[type=range]{width:100%}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.check{display:flex;justify-content:space-between;align-items:center;background:#0a0a13;border:1px solid #ffffff18;border-radius:12px;padding:11px 12px;margin-top:10px;font-size:14px;font-weight:600}
+.editor{display:grid;grid-template-columns:400px 1fr;gap:24px;align-items:start}@media(max-width:900px){.editor{grid-template-columns:1fr}}
+.editor .panel{margin:0;max-width:none}
+.swatches{display:flex;gap:8px;flex-wrap:wrap}.sw{width:36px;height:36px;border-radius:11px;border:2px solid #ffffff33;cursor:pointer}
+.linkrow{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;margin-top:8px}.linkrow button{background:#ffffff14;color:#fff;border:0;border-radius:12px;padding:0 12px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.stage{position:relative;border-radius:28px;overflow:hidden;min-height:680px;border:1px solid #ffffff1c;background:#0b0b14}
+.bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.bgvideo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shade{position:absolute;inset:0;background:linear-gradient(#00000055,#000000aa)}
+#fx{position:absolute;inset:0;pointer-events:none;z-index:3}
+.profile{position:relative;z-index:4;max-width:520px;margin:auto;padding:54px 22px;text-align:center}
+.profile.left{text-align:left}.profile.left .socials{justify-content:flex-start}
+.avatar{width:118px;height:118px;border-radius:50%;object-fit:cover;border:3px solid var(--accent,#ec4899);box-shadow:0 0 44px var(--accent,#ec4899);background:#1a1a28}
+.pname{font-size:34px;font-weight:900;margin-top:16px;display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap}
+.profile.left .pname{justify-content:flex-start}
+.badge{background:var(--accent,#ec4899);color:#fff;font-size:11px;padding:4px 9px;border-radius:99px}
+.pbio{color:#e2e2ea;margin:10px auto 18px;line-height:1.55;max-width:420px}.profile.left .pbio{margin-inline-start:0}
+.socials{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:16px 0 24px}
+.soc{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;text-decoration:none;border:1px solid #ffffff2c;transition:.2s}
+.soc:hover{transform:translateY(-3px)}.soc img{width:24px;height:24px}
+.lcard{display:flex;justify-content:space-between;align-items:center;gap:12px;text-decoration:none;background:rgba(255,255,255,.10);border:1px solid #ffffff2a;border-radius:18px;padding:17px 19px;margin:11px 0;font-weight:800;backdrop-filter:blur(var(--blur,12px));transition:.2s}
+.lcard:hover{transform:scale(1.02);border-color:var(--accent,#ec4899)}
+.lcard small{display:block;color:#cfcfda;font-weight:500;margin-top:3px}
+.lcard .lic{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;flex:none}
+.lcard .lic img{width:17px;height:17px}
+.music{margin:18px 0;background:#00000055;border:1px solid #ffffff26;border-radius:18px;padding:14px}
+.music audio{width:100%;margin-top:8px}.views{color:#d7d7e2;font-size:13px;margin-top:18px}
+code{background:#ffffff14;padding:2px 7px;border-radius:7px;word-break:break-all}
+footer{text-align:center;color:#8b8c9c;padding:30px;font-size:14px}
+.tabs{display:flex;gap:8px;margin-bottom:6px}.tabs button{flex:1;background:#ffffff10;color:#fff;border:1px solid #ffffff1c;border-radius:12px;padding:11px;font-weight:800}
+.tabs button.on{background:linear-gradient(90deg,#7c3aed,#ec4899);border:0}
+.media{margin-top:18px;border:1px solid #ec489955;background:linear-gradient(180deg,#ec489914,#7c3aed0d);border-radius:18px;padding:16px}
+.media h3{font-size:17px}.media .hint{color:#a9aab8;font-size:13px;line-height:1.5;margin-top:4px}
+.up{margin-top:14px;background:#0a0a13;border:1px dashed #ffffff33;border-radius:14px;padding:12px}
+.up label{margin:0 0 8px;font-size:14px;color:#fff}
+.upbtn{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(90deg,#7c3aed,#ec4899);color:#fff;border:0;padding:10px 16px;border-radius:99px;font-weight:800;cursor:pointer}
+.upbtn:hover{filter:brightness(1.12)}.up input[type=file]{display:none}
+.up .lim{color:#9a9bab;font-size:12px;margin-inline-start:8px}
+.upmsg{font-size:13px;font-weight:700;margin-top:8px;min-height:18px;word-break:break-word}
+.bar{height:8px;background:#ffffff18;border-radius:99px;overflow:hidden;margin-top:8px;display:none}
+.bar i{display:block;height:100%;width:40%;border-radius:99px;background:linear-gradient(90deg,#7c3aed,#ec4899);animation:slide 1s infinite alternate ease-in-out}
+@keyframes slide{from{margin-inline-start:0}to{margin-inline-start:60%}}
+.upprev{margin-top:10px;display:none}.upprev img,.upprev video{max-width:100%;max-height:160px;border-radius:12px;display:block}
+.upprev audio{width:100%}
+.bannerimg{width:100%;height:150px;object-fit:cover;border-radius:20px;margin-bottom:-58px;border:1px solid #ffffff2a}
+.profile .avatar{position:relative}
+
+/* ===== public profile: fullscreen, no site chrome ===== */
+html.public-mode body{background:#000}
+html.public-mode .nav,html.public-mode footer{display:none!important}
+html.public-mode .wrap{max-width:none;margin:0;padding:0}
+html.public-mode #stagePublic{min-height:100vh;min-height:100dvh;border:0;border-radius:0}
+html.public-mode #stagePublic .profile{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;justify-content:center;padding:48px 22px 76px;width:100%}
+html.public-mode #stagePublic .avatar{align-self:center}
+html.public-mode #stagePublic .profile.left .avatar{align-self:flex-start}
+html.public-mode #stagePublic .bannerimg{flex:none}
+.public-credit{position:absolute;left:0;right:0;bottom:16px;z-index:5;text-align:center;font-size:12px;letter-spacing:.02em}
+.public-credit a{color:#ffffffb8;text-decoration:none;background:#00000038;padding:5px 11px;border-radius:99px;backdrop-filter:blur(8px)}
+.public-credit a:hover{color:#fff}
+html.public-mode #view-notfound{min-height:100vh;min-height:100dvh;display:flex;align-items:center;justify-content:center;padding:24px;background:radial-gradient(900px 500px at 50% -10%,#3b0764,#07070c)}
+html.public-mode #view-notfound.hidden{display:none!important}
+html.public-mode #view-notfound .panel{margin:0;width:100%}
+</style><script>/* public profile route: hide site chrome before first paint */
+(function(){try{var q=new URLSearchParams(location.search).get('u');
+var seg=location.pathname.replace(/^\/+|\/+$/g,'');
+if(q||(seg&&seg.indexOf('/')<0&&seg!=='index.html'))document.documentElement.classList.add('public-mode');
+}catch(e){}})();
+</script>
+</head><body>
+<header class="nav">
+<a class="logo" href="/"><span class="mark" id="catLogo"></span><span>Bio<b>Forge</b></span></a>
+<nav>
+<select class="langsel" id="langSel" aria-label="Language">
+<option value="en">English</option><option value="ur">اردو</option><option value="roman">Roman Urdu</option>
+<option value="ar">العربية</option><option value="es">Español</option><option value="hi">हिन्दी</option></select>
+<button data-nav="home" data-i18n="home">Home</button>
+<button data-nav="editor" data-i18n="editor">Editor</button>
+<span id="authArea"></span>
+</nav></header>
+
+<main class="wrap">
+<section id="view-home">
+ <div class="hero"><span class="pill" data-i18n="pill">✦ 100% FREE · EVERY FEATURE FOR EVERYONE</span>
+ <h1><span data-i18n="h1a">One link for</span><br><em data-i18n="h1b">everything you are.</em></h1>
+ <p data-i18n="heroP">Claim your username with your email, then build a beautiful page — themes, photo/GIF/video backgrounds, music, effects, social logos and analytics. Free forever, no paywall.</p>
+ <form class="claim" id="claimForm"><span id="claimPrefix">getbioforge.netlify.app/</span>
+ <input id="claimName" placeholder="yourname" autocomplete="off" maxlength="24">
+ <button class="btn" id="claimBtn" data-i18n="claim">Claim free</button></form>
+ <p class="msg" id="claimMsg"></p></div>
+ <div class="grid" id="features"></div>
+</section>
+
+<section id="view-auth" class="hidden"><div class="panel">
+ <h2 id="authTitle" data-i18n="signup">Create your account</h2>
+ <p class="muted" id="authSub" style="margin-top:8px"></p>
+ <div class="tabs" style="margin-top:16px">
+  <button id="tabSignup" class="on" data-i18n="signup">Sign up</button>
+  <button id="tabLogin" data-i18n="login">Log in</button></div>
+ <form id="authForm">
+  <label data-i18n="username">Username</label>
+  <input type="text" id="a-username" autocomplete="off" maxlength="24" placeholder="yourname">
+  <p class="msg" id="a-userMsg"></p>
+  <label>Email</label><input type="email" id="a-email" required autocomplete="email" placeholder="you@email.com">
+  <label data-i18n="password">Password</label>
+  <input type="password" id="a-password" required autocomplete="current-password" minlength="6" placeholder="••••••••">
+  <div class="actions"><button class="btn" id="authSubmit" data-i18n="signupClaim">Sign up &amp; claim username</button>
+  <button type="button" class="btn ghost" id="forgotBtn" data-i18n="forgot">Forgot password?</button></div>
+  <p class="msg" id="authMsg" style="margin-top:12px"></p>
+  <p class="muted" data-i18n="recoveryNote">Your username is locked to your email account, so you can log back in anytime. Email recovery links activate when our custom domain launches.</p>
+ </form></div></section>
+
+<section id="view-editor" class="hidden"><div class="editor">
+ <div class="panel"><h2 data-i18n="editorTitle">🎨 Page Editor</h2>
+  <p class="muted" id="editorWho" style="margin-top:6px"></p>
+  <div class="media" id="mediaSection"><h3 data-i18n="mediaTitle">📸 Media Upload — Photo / GIF / Video / Music</h3>
+   <p class="hint" data-i18n="mediaHint">Apni photo, GIF, video ya music direct upload karo. Upload ke baad Save &amp; publish dabana hai. / Upload directly, then press Save &amp; publish.</p>
+   <div class="up"><label data-i18n="upAvatar">🖼️ Avatar photo upload</label>
+    <label class="upbtn" for="up-avatar" data-i18n="chooseFile">⬆ Choose file / File chuno</label><span class="lim">PNG/JPG/WebP/GIF · max 2MB</span>
+    <input type="file" id="up-avatar" accept="image/png,image/jpeg,image/webp,image/gif">
+    <div class="bar" id="bar-avatar"><i></i></div><p class="upmsg" id="msg-avatar"></p><div class="upprev" id="prev-avatar"></div></div>
+   <div class="up"><label data-i18n="upBanner">🌄 Banner photo / GIF upload</label>
+    <label class="upbtn" for="up-banner" data-i18n="chooseFile">⬆ Choose file / File chuno</label><span class="lim">PNG/JPG/WebP/GIF · max 10MB</span>
+    <input type="file" id="up-banner" accept="image/png,image/jpeg,image/webp,image/gif">
+    <div class="bar" id="bar-banner"><i></i></div><p class="upmsg" id="msg-banner"></p><div class="upprev" id="prev-banner"></div></div>
+   <div class="up"><label data-i18n="upBg">🎬 Background photo / GIF / video upload</label>
+    <label class="upbtn" for="up-bg" data-i18n="chooseFile">⬆ Choose file / File chuno</label><span class="lim">PNG/JPG/WebP/GIF/MP4/WebM · max 10MB</span>
+    <input type="file" id="up-bg" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm">
+    <div class="bar" id="bar-bg"><i></i></div><p class="upmsg" id="msg-bg"></p><div class="upprev" id="prev-bg"></div></div>
+   <div class="up"><label data-i18n="upMusic">🎵 Music upload (MP3)</label>
+    <label class="upbtn" for="up-music" data-i18n="chooseFile">⬆ Choose file / File chuno</label><span class="lim">MP3/OGG/WAV · max 8MB</span>
+    <input type="file" id="up-music" accept="audio/mpeg,audio/ogg,audio/wav,.mp3,.ogg,.wav">
+    <div class="bar" id="bar-music"><i></i></div><p class="upmsg" id="msg-music"></p><div class="upprev" id="prev-music"></div></div>
+  </div>
+  <label data-i18n="displayName">Display name</label><input type="text" id="f-name">
+  <label>Bio</label><textarea id="f-bio" maxlength="300"></textarea>
+  <label data-i18n="avatarUrl">Avatar image URL</label><input type="url" id="f-avatar" placeholder="https://…/me.jpg">
+  <label data-i18n="bannerUrl">Banner image URL</label><input type="url" id="f-banner" placeholder="https://…/banner.jpg">
+  <label data-i18n="badges">Badges (comma separated)</label><input type="text" id="f-badges">
+  <div class="row"><div><label data-i18n="theme">Theme</label><select id="f-theme">
+   <option value="crimson">Crimson Night</option><option value="violet">Ultraviolet</option><option value="ocean">Deep Ocean</option>
+   <option value="gold">Royal Gold</option><option value="mono">Mono Minimal</option><option value="forest">Forest</option></select></div>
+  <div><label>Font</label><select id="f-font"><option>Inter</option><option>Space Grotesk</option><option>Playfair Display</option><option>JetBrains Mono</option></select></div></div>
+  <label data-i18n="accent">Accent color</label><div class="swatches" id="swatches"></div>
+  <input type="color" id="f-accent" style="margin-top:8px">
+  <label data-i18n="bgUrl">Background photo / GIF / video URL</label>
+  <input type="url" id="f-bg" placeholder="https://…/bg.gif or .mp4">
+  <div class="row"><div><label><span data-i18n="blur">Glass blur</span> <span id="blurVal"></span></label>
+   <input type="range" id="f-blur" min="0" max="30"></div>
+  <div><label data-i18n="layout">Layout</label><select id="f-layout">
+   <option value="center">Centered</option><option value="left">Left aligned</option></select></div></div>
+  <div class="row"><div><label data-i18n="effect">Profile effect</label><select id="f-effect">
+   <option value="none">None</option><option value="sparkles">✨ Sparkles</option>
+   <option value="snow">❄ Snow</option><option value="rain">🌧 Rain</option></select></div>
+  <div><label data-i18n="musicUrl">Music MP3 URL</label><input type="url" id="f-music" placeholder="https://…/song.mp3"></div></div>
+  <div class="check"><span data-i18n="showViews">Show view counter</span><input type="checkbox" id="f-views"></div>
+  <label data-i18n="socials">Socials — handle or full link per platform</label><div id="socialFields"></div>
+  <label data-i18n="links">Link cards</label><div id="linkFields"></div>
+  <button class="btn ghost" id="addLink" style="margin-top:10px" data-i18n="addLink">+ Add link</button>
+  <div class="actions"><button class="btn" id="saveBtn" data-i18n="save">Save &amp; publish</button>
+  <button class="btn ghost" id="copyBtn" data-i18n="copyLink">Copy my link</button></div>
+  <div style="margin-top:12px"><label data-i18n="yourLink">Your link:</label>
+  <input type="text" id="shareLink" readonly autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Your BioForge profile link">
+  <p class="muted" style="margin-top:6px;font-size:13px" data-i18n="copyHint">Tap the link to select it, then long-press to copy — or use the Copy button.</p></div>
+  <p class="msg" id="saveMsg" style="margin-top:8px"></p>
+ </div>
+ <div class="stage" id="stageEditor"></div>
+</div></section>
+
+<section id="view-public" class="hidden">
+ <div class="stage" id="stagePublic"></div>
+</section>
+
+<section id="view-notfound" class="hidden"><div class="panel" style="text-align:center">
+ <h2 data-i18n="notFound">This username is not claimed yet</h2>
+ <p class="muted" style="margin:12px 0" id="nfName"></p>
+ <a class="btn" href="/" style="text-decoration:none" data-i18n="claimIt">Claim it free</a>
+</div></section>
+</main>
+<footer><span id="footCat"></span> BioForge — <span data-i18n="footer">free link-in-bio for everyone, everywhere.</span></footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script>
+'use strict';
+/* ===== BioForge launch config (public keys only) ===== */
+const SUPABASE_URL='https://hqrtnsbteiccurkbmqfk.supabase.co';
+const SUPABASE_KEY='sb_publishable_BC7fNL24JF0m2oXNMxKSFg_BC6qtpZK';
+const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const USER_RE=/^[a-z0-9][a-z0-9_.]{1,22}[a-z0-9]$/;
+
+/* black cat logo (original SVG) */
+const CAT='<svg width="30" height="30" viewBox="0 0 100 100" aria-label="BioForge black cat logo">'
++'<path d="M28 40 L20 14 L46 28 Z M72 40 L80 14 L54 28 Z" fill="#111"/>'
++'<path d="M30 34 L26 22 L40 29 Z M70 34 L74 22 L60 29 Z" fill="#f9a8d4"/>'
++'<circle cx="50" cy="57" r="31" fill="#111"/>'
++'<circle cx="39" cy="55" r="4.5" fill="#fbbf24"/><circle cx="61" cy="55" r="4.5" fill="#fbbf24"/>'
++'<circle cx="39" cy="55" r="2" fill="#111"/><circle cx="61" cy="55" r="2" fill="#111"/>'
++'<path d="M46 66 Q50 63 54 66 Q50 71 46 66" fill="#f472b6"/>'
++'<path d="M14 62 L34 64 M16 72 L34 69 M86 62 L66 64 M84 72 L66 69" stroke="#e5e7eb" stroke-width="2.4" stroke-linecap="round"/></svg>';
+$('#catLogo').innerHTML=CAT;$('#footCat').innerHTML=CAT;
+
+/* ===== i18n ===== */
+const I18N={
+en:{home:'Home',editor:'Editor',login:'Log in',logout:'Log out',signup:'Sign up',pill:'✦ 100% FREE · EVERY FEATURE FOR EVERYONE',h1a:'One link for',h1b:'everything you are.',heroP:'Claim your username with your email, then build a beautiful page — themes, photo/GIF/video backgrounds, music, effects, social logos and analytics. Free forever, no paywall.',claim:'Claim free',username:'Username',password:'Password',signupClaim:'Sign up & claim username',loginBtn:'Log in',forgot:'Forgot password?',recoveryNote:'Your username is locked to your email account, so you can log back in anytime. Email recovery links activate when our custom domain launches.',editorTitle:'🎨 Page Editor',displayName:'Display name',avatarUrl:'Avatar image URL',badges:'Badges (comma separated)',theme:'Theme',accent:'Accent color',bgUrl:'Background photo / GIF / video URL',blur:'Glass blur',layout:'Layout',effect:'Profile effect',musicUrl:'Music MP3 URL',showViews:'Show view counter',socials:'Socials — handle or full link per platform',links:'Link cards',addLink:'+ Add link',save:'Save & publish',copyLink:'Copy my link',yourLink:'Your link:',makeYours:'Make your own free BioForge page →',notFound:'This username is not claimed yet',claimIt:'Claim it free',footer:'free link-in-bio for everyone, everywhere.',available:'✓ Available!',taken:'✗ Taken, reserved, or invalid (3–24 chars: a–z 0–9 _ .)',checking:'Checking…',saved:'✅ Saved! Your page is live.',copied:'✅ Link copied! Now paste it anywhere.',copyHint:'Tap the link to select it, then long-press to copy — or use the Copy button.',copyFail:'⚠️ Copy nahi hua — link par long-press karke Copy dabao. / Copy failed — long-press the link and tap Copy.',views:'views',powered:'Powered by BioForge',mediaTitle:'📸 Media Upload — Photo / GIF / Video / Music',mediaHint:'Upload your photo, GIF, video or music directly, then press Save & publish.',upAvatar:'🖼️ Avatar photo upload',upBanner:'🌄 Banner photo / GIF upload',upBg:'🎬 Background photo / GIF / video upload',upMusic:'🎵 Music upload (MP3)',chooseFile:'⬆ Choose file',bannerUrl:'Banner image URL'},
+ur:{home:'ہوم',editor:'ایڈیٹر',login:'لاگ ان',logout:'لاگ آؤٹ',signup:'سائن اپ',pill:'✦ 100% مفت · ہر فیچر سب کے لیے',h1a:'ایک لنک،',h1b:'آپ کی پوری پہچان۔',heroP:'اپنی ای میل سے یوزر نیم حاصل کریں اور خوبصورت پیج بنائیں — تھیمز، فوٹو/GIF/ویڈیو بیک گراؤنڈ، میوزک، ایفیکٹس اور سوشل لوگو۔ ہمیشہ مفت۔',claim:'مفت حاصل کریں',username:'یوزر نیم',password:'پاس ورڈ',signupClaim:'سائن اپ کر کے یوزر نیم لیں',loginBtn:'لاگ ان',forgot:'پاس ورڈ بھول گئے؟',recoveryNote:'آپ کا یوزر نیم آپ کی ای میل سے جڑا ہے، کبھی بھی دوبارہ لاگ ان کر سکتے ہیں۔ ای میل ریکوری کسٹم ڈومین کے ساتھ فعال ہوگی۔',editorTitle:'🎨 پیج ایڈیٹر',displayName:'ڈسپلے نام',avatarUrl:'اوتار تصویر کا لنک',badges:'بیجز (کوما سے الگ)',theme:'تھیم',accent:'رنگ',bgUrl:'بیک گراؤنڈ فوٹو / GIF / ویڈیو لنک',blur:'گلاس بلر',layout:'لے آؤٹ',effect:'پروفائل ایفیکٹ',musicUrl:'میوزک MP3 لنک',showViews:'ویوز دکھائیں',socials:'سوشلز — ہر پلیٹ فارم کا ہینڈل یا لنک',links:'لنک کارڈز',addLink:'+ لنک شامل کریں',save:'محفوظ کر کے شائع کریں',copyLink:'میرا لنک کاپی کریں',yourLink:'آپ کا لنک:',makeYours:'اپنا مفت BioForge پیج بنائیں ←',notFound:'یہ یوزر نیم ابھی خالی ہے',claimIt:'مفت حاصل کریں',footer:'سب کے لیے مفت لنک ان بائیو۔',available:'✓ دستیاب ہے!',taken:'✗ لیا ہوا، محفوظ، یا غلط ہے',checking:'چیک ہو رہا ہے…',saved:'✅ محفوظ ہو گیا! پیج لائیو ہے۔',copied:'✅ لنک کاپی ہو گیا! اب کہیں بھی پیسٹ کریں۔',copyHint:'لنک پر ٹیپ کر کے منتخب کریں، پھر لمبا دبائیں اور کاپی کریں — یا کاپی بٹن استعمال کریں۔',copyFail:'⚠️ کاپی نہیں ہوا — لنک پر لمبا دبائیں اور Copy دبائیں۔',views:'ویوز',powered:'BioForge کے ذریعے',mediaTitle:'📸 میڈیا اپلوڈ — فوٹو / GIF / ویڈیو / میوزک',mediaHint:'اپنی فوٹو، GIF، ویڈیو یا میوزک براہ راست اپلوڈ کریں، پھر محفوظ کریں۔',upAvatar:'🖼️ اوتار فوٹو اپلوڈ',upBanner:'🌄 بینر فوٹو / GIF اپلوڈ',upBg:'🎬 بیک گراؤنڈ فوٹو / GIF / ویڈیو اپلوڈ',upMusic:'🎵 میوزک اپلوڈ (MP3)',chooseFile:'⬆ فائل منتخب کریں',bannerUrl:'بینر تصویر کا لنک'},
+roman:{home:'Home',editor:'Editor',login:'Log in',logout:'Log out',signup:'Sign up',pill:'✦ 100% FREE · HAR FEATURE SAB KE LIYE',h1a:'Ek link,',h1b:'tumhari poori pehchan.',heroP:'Apni email se username claim karo aur khoobsurat page banao — themes, photo/GIF/video background, music, effects, social logos. Hamesha free, koi paywall nahi.',claim:'Free claim karo',username:'Username',password:'Password',signupClaim:'Sign up karke username lo',loginBtn:'Log in',forgot:'Password bhool gaye?',recoveryNote:'Username tumhari email se lock hai, kabhi bhi dobara login kar sakte ho. Email recovery custom domain ke sath activate hogi.',editorTitle:'🎨 Page Editor',displayName:'Display name',avatarUrl:'Avatar image URL',badges:'Badges (comma se alag)',theme:'Theme',accent:'Accent color',bgUrl:'Background photo / GIF / video URL',blur:'Glass blur',layout:'Layout',effect:'Profile effect',musicUrl:'Music MP3 URL',showViews:'Views dikhao',socials:'Socials — har platform ka handle ya link',links:'Link cards',addLink:'+ Link add karo',save:'Save karke publish karo',copyLink:'Mera link copy karo',yourLink:'Tumhara link:',makeYours:'Apna free BioForge page banao →',notFound:'Ye username abhi khaali hai',claimIt:'Free claim karo',footer:'sab ke liye free link-in-bio.',available:'✓ Available hai!',taken:'✗ Liya hua, reserved, ya ghalat hai',checking:'Check ho raha hai…',saved:'✅ Save ho gaya! Page live hai.',copied:'✅ Link copy ho gaya! Ab kahin bhi paste kar do.',copyHint:'Link par tap karke select karo, phir long-press karke Copy dabao — ya Copy button use karo.',copyFail:'⚠️ Copy nahi hua — link par long-press karke Copy dabao.',views:'views',powered:'Powered by BioForge',mediaTitle:'📸 Media Upload — Photo / GIF / Video / Music',mediaHint:'Apni photo, GIF, video ya music direct upload karo, phir Save & publish dabao.',upAvatar:'🖼️ Avatar photo upload karo',upBanner:'🌄 Banner photo / GIF upload karo',upBg:'🎬 Background photo / GIF / video upload karo',upMusic:'🎵 Music upload karo (MP3)',chooseFile:'⬆ File chuno',bannerUrl:'Banner image URL'},
+ar:{home:'الرئيسية',editor:'المحرر',login:'تسجيل الدخول',logout:'خروج',signup:'إنشاء حساب',pill:'✦ مجاني 100% · كل الميزات للجميع',h1a:'رابط واحد',h1b:'لكل ما أنت عليه.',heroP:'احجز اسم المستخدم ببريدك الإلكتروني وابنِ صفحة جميلة — سمات وخلفيات صورة/GIF/فيديو وموسيقى وتأثيرات وشعارات اجتماعية. مجانًا للأبد.',claim:'احجز مجانًا',username:'اسم المستخدم',password:'كلمة المرور',signupClaim:'إنشاء حساب وحجز الاسم',loginBtn:'تسجيل الدخول',forgot:'نسيت كلمة المرور؟',recoveryNote:'اسم المستخدم مرتبط ببريدك، يمكنك تسجيل الدخول في أي وقت. روابط الاسترداد تُفعَّل مع النطاق المخصص.',editorTitle:'🎨 محرر الصفحة',displayName:'الاسم المعروض',avatarUrl:'رابط صورة الأفاتار',badges:'الشارات (افصل بفاصلة)',theme:'السمة',accent:'لون التمييز',bgUrl:'رابط خلفية صورة / GIF / فيديو',blur:'ضبابية الزجاج',layout:'التخطيط',effect:'تأثير الملف',musicUrl:'رابط موسيقى MP3',showViews:'إظهار المشاهدات',socials:'الحسابات الاجتماعية',links:'بطاقات الروابط',addLink:'+ إضافة رابط',save:'حفظ ونشر',copyLink:'نسخ رابطي',yourLink:'رابطك:',makeYours:'أنشئ صفحتك المجانية ←',notFound:'اسم المستخدم غير محجوز بعد',claimIt:'احجزه مجانًا',footer:'رابط في البايو مجاني للجميع.',available:'✓ متاح!',taken:'✗ مأخوذ أو محجوز أو غير صالح',checking:'جارٍ التحقق…',saved:'✅ تم الحفظ! الصفحة مباشرة.',copied:'✅ تم نسخ الرابط!',views:'مشاهدة',powered:'بواسطة BioForge'},
+es:{home:'Inicio',editor:'Editor',login:'Iniciar sesión',logout:'Cerrar sesión',signup:'Registrarse',pill:'✦ 100% GRATIS · TODO PARA TODOS',h1a:'Un enlace para',h1b:'todo lo que eres.',heroP:'Reclama tu nombre de usuario con tu correo y crea una página hermosa: temas, fondos de foto/GIF/video, música, efectos y logos sociales. Gratis para siempre.',claim:'Reclamar gratis',username:'Nombre de usuario',password:'Contraseña',signupClaim:'Registrarse y reclamar',loginBtn:'Iniciar sesión',forgot:'¿Olvidaste tu contraseña?',recoveryNote:'Tu nombre de usuario está vinculado a tu correo; puedes volver a iniciar sesión cuando quieras. La recuperación por correo se activa con el dominio personalizado.',editorTitle:'🎨 Editor de página',displayName:'Nombre visible',avatarUrl:'URL del avatar',badges:'Insignias (separadas por comas)',theme:'Tema',accent:'Color de acento',bgUrl:'URL de fondo foto / GIF / video',blur:'Desenfoque',layout:'Diseño',effect:'Efecto de perfil',musicUrl:'URL de música MP3',showViews:'Mostrar visitas',socials:'Redes sociales',links:'Tarjetas de enlaces',addLink:'+ Añadir enlace',save:'Guardar y publicar',copyLink:'Copiar mi enlace',yourLink:'Tu enlace:',makeYours:'Crea tu página gratis →',notFound:'Este nombre aún no está reclamado',claimIt:'Reclamar gratis',footer:'link-in-bio gratis para todos.',available:'✓ ¡Disponible!',taken:'✗ Ocupado, reservado o no válido',checking:'Comprobando…',saved:'✅ ¡Guardado! Tu página está en vivo.',copied:'✅ ¡Enlace copiado!',views:'visitas',powered:'Con BioForge'},
+hi:{home:'होम',editor:'एडिटर',login:'लॉग इन',logout:'लॉग आउट',signup:'साइन अप',pill:'✦ 100% मुफ़्त · हर फ़ीचर सबके लिए',h1a:'एक लिंक,',h1b:'आपकी पूरी पहचान।',heroP:'अपने ईमेल से यूज़रनेम लें और सुंदर पेज बनाएं — थीम, फ़ोटो/GIF/वीडियो बैकग्राउंड, म्यूज़िक, इफ़ेक्ट और सोशल लोगो। हमेशा मुफ़्त।',claim:'मुफ़्त लें',username:'यूज़रनेम',password:'पासवर्ड',signupClaim:'साइन अप करके यूज़रनेम लें',loginBtn:'लॉग इन',forgot:'पासवर्ड भूल गए?',recoveryNote:'आपका यूज़रनेम आपके ईमेल से जुड़ा है, कभी भी फिर लॉग इन कर सकते हैं। ईमेल रिकवरी कस्टम डोमेन के साथ चालू होगी।',editorTitle:'🎨 पेज एडिटर',displayName:'डिस्प्ले नाम',avatarUrl:'अवतार इमेज URL',badges:'बैज (कॉमा से अलग)',theme:'थीम',accent:'एक्सेंट रंग',bgUrl:'बैकग्राउंड फ़ोटो / GIF / वीडियो URL',blur:'ग्लास ब्लर',layout:'लेआउट',effect:'प्रोफ़ाइल इफ़ेक्ट',musicUrl:'म्यूज़िक MP3 URL',showViews:'व्यूज़ दिखाएं',socials:'सोशल्स — हैंडल या लिंक',links:'लिंक कार्ड',addLink:'+ लिंक जोड़ें',save:'सेव करके प्रकाशित करें',copyLink:'मेरा लिंक कॉपी करें',yourLink:'आपका लिंक:',makeYours:'अपना मुफ़्त BioForge पेज बनाएं →',notFound:'यह यूज़रनेम अभी खाली है',claimIt:'मुफ़्त लें',footer:'सबके लिए मुफ़्त लिंक-इन-बायो।',available:'✓ उपलब्ध है!',taken:'✗ लिया हुआ, आरक्षित या अमान्य',checking:'जाँच हो रही है…',saved:'✅ सेव हो गया! पेज लाइव है।',copied:'✅ लिंक कॉपी हो गया!',views:'व्यूज़',powered:'BioForge द्वारा'}};
+let lang=localStorage.getItem('bioforge-lang')||'en';if(!I18N[lang])lang='en';
+const t=k=>(I18N[lang]&&I18N[lang][k])||I18N.en[k]||k;
+function applyLang(){document.documentElement.lang=lang==='roman'?'en':lang;
+ document.documentElement.dir=(lang==='ur'||lang==='ar')?'rtl':'ltr';
+ $$('[data-i18n]').forEach(el=>{el.textContent=t(el.dataset.i18n)});
+ $('#langSel').value=lang;renderAuthArea();renderFeatures();
+ if(!$('#view-editor').classList.contains('hidden'))refreshPreview();}
+$('#langSel').onchange=e=>{lang=e.target.value;localStorage.setItem('bioforge-lang',lang);applyLang()};
+
+/* ===== socials with logos ===== */
+const SOCIALS=[
+ ['instagram','Instagram','#E4405F','https://instagram.com/'],
+ ['tiktok','TikTok','#000000','https://tiktok.com/@'],
+ ['youtube','YouTube','#FF0000','https://youtube.com/@'],
+ ['snapchat','Snapchat','#B8A600','https://snapchat.com/add/'],
+ ['discord','Discord','#5865F2',null],
+ ['x','X','#000000','https://x.com/'],
+ ['facebook','Facebook','#1877F2','https://facebook.com/'],
+ ['whatsapp','WhatsApp','#25D366','https://wa.me/'],
+ ['telegram','Telegram','#26A5E4','https://t.me/'],
+ ['github','GitHub','#181717','https://github.com/'],
+ ['spotify','Spotify','#1DB954','https://open.spotify.com/user/'],
+ ['twitch','Twitch','#9146FF','https://twitch.tv/'],
+ ['linkedin','LinkedIn','#0A66C2','https://linkedin.com/in/'],
+ ['steam','Steam','#171A21','https://steamcommunity.com/id/']];
+const socIcon=k=>'https://cdn.simpleicons.org/'+k+'/white';
+function socialUrl(k,v){if(!v)return null;v=String(v).trim();if(!v)return null;
+ if(/^https?:\/\//i.test(v))return v;const s=SOCIALS.find(x=>x[0]===k);if(!s||!s[3])return null;
+ return s[3]+(k==='whatsapp'?v.replace(/\D/g,''):v.replace(/^@/,''));}
+function detectPlatform(url){url=String(url||'').toLowerCase();
+ const map=[['instagram.com','instagram'],['tiktok.com','tiktok'],['youtube.com','youtube'],['youtu.be','youtube'],
+ ['snapchat.com','snapchat'],['discord','discord'],['twitter.com','x'],['x.com','x'],['facebook.com','facebook'],
+ ['wa.me','whatsapp'],['whatsapp','whatsapp'],['t.me','telegram'],['telegram','telegram'],['github.com','github'],
+ ['spotify.com','spotify'],['twitch.tv','twitch'],['linkedin.com','linkedin'],['steamcommunity.com','steam']];
+ for(const[d,k]of map)if(url.includes(d))return k;return null;}
+
+/* ===== profile state / rendering ===== */
+const THEMES={crimson:['#ff2e63','#1a0510','#3b0a1e'],violet:['#8b5cf6','#0d0618','#241040'],
+ocean:['#06b6d4','#02141c','#06304a'],gold:['#f5b301','#171106','#3a2a05'],
+mono:['#e5e5e5','#0a0a0a','#262626'],forest:['#22c55e','#04140a','#0b3520']};
+const DEFAULT_CFG={theme:'violet',font:'Inter',accent:'#ec4899',bg:'',blur:12,layout:'center',
+ effect:'sparkles',music:'',banner:'',showViews:true,badges:[],socials:{},links:[]};
+let cfg=structuredClone(DEFAULT_CFG);
+let me=null,myProfile=null,publicProfile=null;
+function profileHTML(p,c){
+ const[acc,g1,g2]=THEMES[c.theme]||THEMES.violet,accent=c.accent||acc;
+ const isVideo=/\.(mp4|webm)($|\?)/i.test(c.bg||'');
+ const socials=SOCIALS.map(([k,label,color])=>{const u=socialUrl(k,(c.socials||{})[k]);
+  return u?`<a class="soc" style="background:${color}" title="${label}" aria-label="${label}" href="${esc(u)}" target="_blank" rel="noopener"><img src="${socIcon(k)}" alt="${label}" loading="lazy"></a>`:''}).join('');
+ const links=(c.links||[]).filter(l=>l&&l.url).map((l,i)=>{const pk=detectPlatform(l.url);
+  const col=pk?(SOCIALS.find(s=>s[0]===pk)||[])[2]:accent;
+  return `<a class="lcard" data-click="${i}" href="${esc(l.url)}" target="_blank" rel="noopener">
+   <span style="display:flex;gap:12px;align-items:center">${pk?`<span class="lic" style="background:${col}"><img src="${socIcon(pk)}" alt=""></span>`:''}
+   <span>${esc(l.title||l.url)}${l.sub?`<small>${esc(l.sub)}</small>`:''}</span></span><span>↗</span></a>`}).join('');
+ return `<div class="bg" style="background-image:${c.bg&&!isVideo?`url("${esc(c.bg)}")`:`radial-gradient(900px 500px at 50% -10%,${g2},${g1})`}"></div>
+ ${isVideo?`<video class="bgvideo" src="${esc(c.bg)}" autoplay muted loop playsinline></video>`:''}
+ <div class="shade"></div><canvas id="fx"></canvas>
+ <div class="profile ${c.layout==='left'?'left':''}" style="font-family:'${esc(c.font||'Inter')}',Inter,sans-serif;--accent:${esc(accent)};--blur:${+c.blur||0}px">
+ ${(c.banner||p.banner_url)?`<img class="bannerimg" src="${esc(c.banner||p.banner_url)}" alt="">`:''}
+ ${p.avatar_url?`<img class="avatar" src="${esc(p.avatar_url)}" alt="">`:`<div class="avatar" style="display:grid;place-items:center">${CAT}</div>`}
+ <div class="pname">${esc(p.display_name||p.username)} ${(c.badges||[]).map(b=>`<span class="badge">${esc(b)}</span>`).join('')}</div>
+ <div class="muted">@${esc(p.username)}</div>
+ ${p.bio?`<p class="pbio">${esc(p.bio)}</p>`:''}
+ <div class="socials">${socials}</div>${links}
+ ${c.music?`<div class="music">🎵<audio controls src="${esc(c.music)}"></audio></div>`:''}
+ ${c.showViews!==false?`<div class="views">👁 ${Number(p.view_count||0).toLocaleString()} ${t('views')} · ${t('powered')}</div>`:''}
+ </div>`;}
+let fxTimer;
+function startFx(el,c){clearInterval(fxTimer);const cv=el.querySelector('#fx');
+ if(!cv||!c.effect||c.effect==='none')return;const ctx=cv.getContext('2d');
+ const size=()=>{cv.width=cv.offsetWidth;cv.height=cv.offsetHeight};size();
+ const P=Array.from({length:80},()=>({x:Math.random(),y:Math.random(),s:.4+Math.random()*1.5,r:1+Math.random()*2.4}));
+ fxTimer=setInterval(()=>{ctx.clearRect(0,0,cv.width,cv.height);P.forEach(p=>{
+  p.y+=p.s/(c.effect==='rain'?260:900);if(p.y>1){p.y=0;p.x=Math.random()}
+  ctx.fillStyle=c.effect==='snow'?'#ffffffcc':(c.accent||'#ec4899');ctx.globalAlpha=.75;
+  if(c.effect==='rain')ctx.fillRect(p.x*cv.width,p.y*cv.height,1.4,14);
+  else{ctx.beginPath();ctx.arc(p.x*cv.width,p.y*cv.height,p.r,0,7);ctx.fill()}});
+  ctx.globalAlpha=1},33);}
+
+/* ===== views ===== */
+function show(v){['home','auth','editor','public','notfound'].forEach(x=>
+ $('#view-'+x).classList.toggle('hidden',x!==v));window.scrollTo(0,0);}
+$$('[data-nav]').forEach(b=>b.onclick=()=>{const v=b.dataset.nav;
+ if(v==='editor'){if(!me)return openAuth('login');if(!myProfile)return openAuth('signup');show('editor');refreshPreview();}
+ else show(v);});
+function renderFeatures(){
+ $('#features').innerHTML=[['🎨','Unlimited customization','Themes, colors, fonts, glass blur, layouts, photo/GIF/video backgrounds.'],
+ ['✨','Effects & music','Sparkles, snow, rain and profile music — free.'],
+ ['🔗','31+ social logos','Instagram, TikTok, YouTube, Snapchat, Discord, WhatsApp and more — auto-detected.'],
+ ['📧','Email-locked username','Sign up with email; your username stays yours and you can log back in anytime.'],
+ ['📊','Real analytics','Views and clicks counted on the server.'],
+ ['🌍','16 languages','Use BioForge in your own language, RTL included.']]
+ .map(([i,ti,d])=>`<div class="card"><span class="tag">FREE</span><h3>${i} ${ti}</h3><p>${d}</p></div>`).join('');}
+function renderAuthArea(){
+ $('#authArea').innerHTML=me
+  ?`<button id="myPageBtn">@${esc(myProfile?myProfile.username:'…')}</button><button id="logoutBtn">${t('logout')}</button>`
+  :`<button id="loginNavBtn">${t('login')}</button><button class="btn" id="signupNavBtn">${t('signup')}</button>`;
+ const lo=$('#logoutBtn');if(lo)lo.onclick=async()=>{await sb.auth.signOut();me=null;myProfile=null;renderAuthArea();show('home')};
+ const mp=$('#myPageBtn');if(mp)mp.onclick=()=>{if(myProfile){show('editor');refreshPreview()}else openAuth('signup')};
+ const ln=$('#loginNavBtn');if(ln)ln.onclick=()=>openAuth('login');
+ const sn=$('#signupNavBtn');if(sn)sn.onclick=()=>openAuth('signup');}
+
+/* ===== username availability (RPC) ===== */
+async function checkAvailable(name){
+ name=String(name||'').trim().toLowerCase();
+ if(!USER_RE.test(name))return false;
+ const{data,error}=await sb.rpc('username_available',{candidate:name});
+ return !error&&data===true;}
+function wireAvailability(input,msgEl){
+ let timer;input.addEventListener('input',()=>{clearTimeout(timer);
+  const v=input.value.trim().toLowerCase();if(!v){msgEl.textContent='';return}
+  msgEl.className='msg muted';msgEl.textContent=t('checking');
+  timer=setTimeout(async()=>{const ok=await checkAvailable(v);
+   msgEl.className='msg '+(ok?'ok':'bad');msgEl.textContent=ok?t('available'):t('taken');},350);});}
+wireAvailability($('#claimName'),$('#claimMsg'));
+wireAvailability($('#a-username'),$('#a-userMsg'));
+
+/* ===== auth + claim ===== */
+let authMode='signup';
+function openAuth(mode,username){authMode=mode;show('auth');
+ $('#tabSignup').classList.toggle('on',mode==='signup');
+ $('#tabLogin').classList.toggle('on',mode==='login');
+ $('#a-username').closest('form').querySelector('label').style.display=mode==='signup'?'':'none';
+ $('#a-username').style.display=mode==='signup'?'':'none';$('#a-userMsg').style.display=mode==='signup'?'':'none';
+ $('#authTitle').textContent=mode==='signup'?t('signup'):t('login');
+ $('#authSubmit').textContent=mode==='signup'?t('signupClaim'):t('loginBtn');
+ if(username){$('#a-username').value=username;
+  $('#a-username').dispatchEvent(new Event('input'));}
+ $('#authMsg').textContent='';}
+$('#tabSignup').onclick=()=>openAuth('signup',$('#a-username').value);
+$('#tabLogin').onclick=()=>openAuth('login');
+$('#claimForm').onsubmit=async e=>{e.preventDefault();
+ const name=$('#claimName').value.trim().toLowerCase();if(!name)return;
+ if(me&&myProfile){$('#claimMsg').className='msg bad';
+  $('#claimMsg').textContent='You already own @'+myProfile.username;return}
+ if(me&&!myProfile){await claimProfile(name,$('#claimMsg'));return}
+ openAuth('signup',name);};
+async function claimProfile(username,msgEl){
+ username=String(username||'').trim().toLowerCase();
+ if(!USER_RE.test(username)){msgEl.className='msg bad';msgEl.textContent=t('taken');return false}
+ if(!(await checkAvailable(username))){msgEl.className='msg bad';msgEl.textContent=t('taken');return false}
+ const{data,error}=await sb.from('profiles').insert({
+  id:me.id,username,display_name:username,bio:'',config:cfg}).select().single();
+ if(error){msgEl.className='msg bad';
+  msgEl.textContent=/reserved/i.test(error.message)?t('taken'):
+   error.code==='23505'?t('taken'):error.message;return false}
+ myProfile=data;cfg={...structuredClone(DEFAULT_CFG),...(data.config||{})};
+ renderAuthArea();fillEditor();show('editor');refreshPreview();return true;}
+$('#authForm').onsubmit=async e=>{e.preventDefault();
+ const email=$('#a-email').value.trim(),password=$('#a-password').value;
+ const msg=$('#authMsg');msg.className='msg muted';msg.textContent=t('checking');
+ $('#authSubmit').disabled=true;
+ try{
+  if(authMode==='signup'){
+   const username=$('#a-username').value.trim().toLowerCase();
+   if(!(await checkAvailable(username))){msg.className='msg bad';msg.textContent=t('taken');return}
+   const{data,error}=await sb.auth.signUp({email,password});
+   if(error)throw error;
+   if(!data.session){ /* confirm-email ON fallback */
+     msg.className='msg ok';msg.textContent='Check your email to confirm, then log in to claim @'+username;return}
+   me=data.user;await claimProfile(username,msg);
+  }else{
+   const{data,error}=await sb.auth.signInWithPassword({email,password});
+   if(error)throw error;me=data.user;await loadMyProfile();
+   if(myProfile){fillEditor();show('editor');refreshPreview()}
+   else openAuth('signup');
+  }
+ }catch(err){msg.className='msg bad';msg.textContent=err.message||String(err)}
+ finally{$('#authSubmit').disabled=false}};
+$('#forgotBtn').onclick=async()=>{const email=$('#a-email').value.trim();
+ const msg=$('#authMsg');
+ if(!email){msg.className='msg bad';msg.textContent='Enter your email first.';return}
+ const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.origin+'/'});
+ msg.className='msg '+(error?'bad':'ok');
+ msg.textContent=error?error.message:'Recovery email requested. '+t('recoveryNote');};
+
+/* ===== editor ===== */
+const F=['name','bio','avatar','theme','font','accent','bg','blur','layout','effect','music'];
+function fillEditor(){if(!myProfile)return;
+ $('#f-name').value=myProfile.display_name||'';$('#f-bio').value=myProfile.bio||'';
+  $('#f-avatar').value=myProfile.avatar_url||'';$('#f-banner').value=cfg.banner||myProfile.banner_url||'';
+ $('#f-theme').value=cfg.theme;$('#f-font').value=cfg.font;$('#f-accent').value=cfg.accent;
+ $('#f-bg').value=cfg.bg||'';$('#f-blur').value=cfg.blur;$('#blurVal').textContent=cfg.blur+'px';
+ $('#f-layout').value=cfg.layout;$('#f-effect').value=cfg.effect;$('#f-music').value=cfg.music||'';
+ $('#f-badges').value=(cfg.badges||[]).join(', ');$('#f-views').checked=cfg.showViews!==false;
+ $('#editorWho').textContent='@'+myProfile.username;
+ $('#shareLink').value=location.origin+'/'+myProfile.username;
+ $('#socialFields').innerHTML=SOCIALS.map(([k,label])=>
+  `<label>${label}</label><input type="text" data-soc="${k}" value="${esc((cfg.socials||{})[k]||'')}" placeholder="handle or https://…">`).join('');
+ renderLinkFields();bindEditor();refreshUploadPreviews();}
+function renderLinkFields(){
+ $('#linkFields').innerHTML=(cfg.links||[]).map((l,i)=>`<div class="linkrow">
+  <input type="text" data-l="${i}" data-k="title" value="${esc(l.title||'')}" placeholder="Title">
+  <input type="url" data-l="${i}" data-k="url" value="${esc(l.url||'')}" placeholder="https://…">
+  <button data-del="${i}" title="Delete">✕</button></div>`).join('');bindEditor();}
+function draftProfile(){return{username:myProfile?myProfile.username:'you',
+ display_name:$('#f-name').value,bio:$('#f-bio').value,avatar_url:$('#f-avatar').value.trim(),banner_url:$('#f-banner').value.trim(),
+ view_count:myProfile?myProfile.view_count:0};}
+function refreshPreview(){if(!myProfile)return;
+ const el=$('#stageEditor');el.innerHTML=profileHTML(draftProfile(),cfg);startFx(el,cfg);}
+function bindEditor(){
+ const map={theme:'theme',font:'font',accent:'accent',bg:'bg',layout:'layout',effect:'effect',music:'music'};
+ Object.keys(map).forEach(k=>{const el=$('#f-'+k);if(el)el.oninput=e=>{
+   cfg[map[k]]=e.target.value;
+   if(k==='theme'){cfg.accent=THEMES[cfg.theme][0];$('#f-accent').value=cfg.accent}
+   refreshPreview()}});
+ $('#f-blur').oninput=e=>{cfg.blur=+e.target.value;$('#blurVal').textContent=cfg.blur+'px';refreshPreview()};
+ ['name','bio','avatar'].forEach(k=>{$('#f-'+k).oninput=refreshPreview});
+ $('#f-banner').oninput=e=>{cfg.banner=e.target.value.trim();refreshPreview()};
+ $('#f-badges').oninput=e=>{cfg.badges=e.target.value.split(',').map(s=>s.trim()).filter(Boolean);refreshPreview()};
+ $('#f-views').onchange=e=>{cfg.showViews=e.target.checked;refreshPreview()};
+ $$('[data-soc]').forEach(i=>i.oninput=()=>{cfg.socials=cfg.socials||{};cfg.socials[i.dataset.soc]=i.value.trim();refreshPreview()});
+ $$('[data-l]').forEach(i=>i.oninput=()=>{cfg.links[+i.dataset.l][i.dataset.k]=i.value;refreshPreview()});
+ $$('[data-del]').forEach(b=>b.onclick=()=>{cfg.links.splice(+b.dataset.del,1);renderLinkFields();refreshPreview()});}
+
+/* ===== media uploads (Supabase Storage) ===== */
+const UPLOADS={
+ avatar:{bucket:'avatars',max:2*1024*1024,maxLabel:'2MB',types:['image/png','image/jpeg','image/webp','image/gif'],target:'f-avatar'},
+ banner:{bucket:'host',max:10*1024*1024,maxLabel:'10MB',types:['image/png','image/jpeg','image/webp','image/gif'],target:'f-banner',cfgKey:'banner'},
+ bg:{bucket:'backgrounds',max:10*1024*1024,maxLabel:'10MB',types:['image/png','image/jpeg','image/webp','image/gif','video/mp4','video/webm'],target:'f-bg',cfgKey:'bg'},
+ music:{bucket:'music',max:8*1024*1024,maxLabel:'8MB',types:['audio/mpeg','audio/ogg','audio/wav'],target:'f-music',cfgKey:'music'}};
+const EXT_TYPE={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',mp4:'video/mp4',webm:'video/webm',mp3:'audio/mpeg',ogg:'audio/ogg',wav:'audio/wav'};
+function upMsg(kind,text,cls){const el=$('#msg-'+kind);if(el){el.className='upmsg '+(cls||'muted');el.textContent=text}}
+function upPreview(kind,url,isVideo,isAudio){const box=$('#prev-'+kind);if(!box)return;
+ if(!url){box.style.display='none';box.innerHTML='';return}
+ box.style.display='block';
+ box.innerHTML=isAudio?`<audio controls src="${esc(url)}"></audio>`
+  :isVideo?`<video src="${esc(url)}" controls muted loop playsinline></video>`
+  :`<img src="${esc(url)}" alt="preview">`;}
+function refreshUploadPreviews(){
+ upPreview('avatar',$('#f-avatar').value.trim());
+ upPreview('banner',$('#f-banner').value.trim());
+ const bg=$('#f-bg').value.trim();upPreview('bg',bg,/\.(mp4|webm)($|\?)/i.test(bg));
+ upPreview('music',$('#f-music').value.trim(),false,true);}
+async function handleUpload(kind,file){
+ const u=UPLOADS[kind];if(!u||!file)return;
+ if(!me||!myProfile){upMsg(kind,'⚠️ Pehle login karo / Please log in first.','bad');return}
+ const ext=(file.name.split('.').pop()||'').toLowerCase();
+ const type=file.type||EXT_TYPE[ext]||'';
+ if(!u.types.includes(type)){upMsg(kind,`⚠️ Ye file type allowed nahi (${type||ext||'unknown'}). Allowed: ${u.types.map(x=>x.split('/')[1]).join(', ')}`,'bad');return}
+ if(file.size>u.max){upMsg(kind,`⚠️ File bohat bari hai (${(file.size/1048576).toFixed(1)}MB). Max ${u.maxLabel} allowed hai / File too large, max ${u.maxLabel}.`,'bad');return}
+ const localUrl=URL.createObjectURL(file);
+ upPreview(kind,localUrl,type.startsWith('video/'),type.startsWith('audio/'));
+ const bar=$('#bar-'+kind);if(bar)bar.style.display='block';
+ upMsg(kind,`⏳ Upload ho raha hai… / Uploading ${file.name} (${(file.size/1048576).toFixed(2)}MB)`,'muted');
+ const safe=file.name.replace(/[^a-zA-Z0-9._-]/g,'_').slice(-80);
+ const path=`${me.id}/${kind}-${Date.now()}-${safe}`;
+ try{
+  const{error}=await sb.storage.from(u.bucket).upload(path,file,{contentType:type,upsert:false});
+  if(error)throw error;
+  const{data}=sb.storage.from(u.bucket).getPublicUrl(path);
+  const url=data.publicUrl;
+  $('#'+u.target).value=url;
+  if(u.cfgKey)cfg[u.cfgKey]=url;
+  upPreview(kind,url,type.startsWith('video/'),type.startsWith('audio/'));
+  upMsg(kind,'✅ Upload ho gaya! Ab Save & publish dabao. / Uploaded — now press Save & publish.','ok');
+  refreshPreview();
+ }catch(err){
+  upMsg(kind,'❌ Upload fail: '+((err&&err.message)||String(err))+' — dobara try karo / please retry.','bad');
+ }finally{if(bar)bar.style.display='none';URL.revokeObjectURL(localUrl);
+  const inp=$('#up-'+kind);if(inp)inp.value='';}}
+Object.keys(UPLOADS).forEach(kind=>{
+ const inp=$('#up-'+kind);
+ if(inp)inp.onchange=e=>{const f=e.target.files&&e.target.files[0];if(f)handleUpload(kind,f)};});
+$('#swatches').innerHTML=['#ec4899','#8b5cf6','#06b6d4','#f5b301','#22c55e','#f97316','#ff2e63','#e5e5e5']
+ .map(c=>`<div class="sw" data-c="${c}" style="background:${c}"></div>`).join('');
+$$('.sw').forEach(s=>s.onclick=()=>{cfg.accent=s.dataset.c;$('#f-accent').value=s.dataset.c;refreshPreview()});
+$('#addLink').onclick=()=>{cfg.links=cfg.links||[];cfg.links.push({title:'New link',sub:'',url:''});renderLinkFields()};
+$('#saveBtn').onclick=async()=>{if(!myProfile)return;const msg=$('#saveMsg');
+ msg.className='msg muted';msg.textContent=t('checking');$('#saveBtn').disabled=true;
+ const{data,error}=await sb.from('profiles').update({
+  display_name:$('#f-name').value.trim(),bio:$('#f-bio').value.trim().slice(0,300),
+  avatar_url:$('#f-avatar').value.trim()||null,banner_url:$('#f-banner').value.trim()||null,config:{...cfg,banner:$('#f-banner').value.trim()}})
+  .eq('id',myProfile.id).select().single();
+ $('#saveBtn').disabled=false;
+ if(error){msg.className='msg bad';msg.textContent=error.message;return}
+ myProfile=data;msg.className='msg ok';msg.textContent=t('saved');refreshPreview();};
+let toastTimer;
+function showToast(msg,ok=true){const el=$('#toast');el.textContent=msg;
+ el.style.background=ok?'#16a34a':'#e11d48';el.classList.add('show');
+ clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),3200);}
+function selectShareLink(){const inp=$('#shareLink');if(!inp||!inp.value)return null;
+ inp.focus({preventScroll:true});
+ try{inp.setSelectionRange(0,inp.value.length)}catch(e){inp.select()}
+ return inp;}
+/* Robust copy for iOS Safari + in-app browsers:
+   1) synchronous selection + execCommand inside the tap gesture
+   2) async Clipboard API (secure contexts)
+   3) temp textarea fallback, then leave link selected for long-press Copy */
+async function copyTextRobust(text){
+ selectShareLink();
+ try{ if(document.execCommand&&document.execCommand('copy'))return true; }catch(e){}
+ try{
+  if(window.isSecureContext&&navigator.clipboard&&navigator.clipboard.writeText){
+   await navigator.clipboard.writeText(text);return true;}
+ }catch(e){}
+ try{
+  const ta=document.createElement('textarea');ta.value=text;ta.setAttribute('readonly','');
+  ta.style.position='fixed';ta.style.top='0';ta.style.left='0';ta.style.opacity='0';
+  ta.style.fontSize='16px';
+  document.body.appendChild(ta);ta.focus();ta.select();
+  try{ta.setSelectionRange(0,text.length)}catch(e){}
+  const ok=document.execCommand&&document.execCommand('copy');
+  ta.remove();if(ok)return true;
+ }catch(e){}
+ selectShareLink();return false;}
+$('#shareLink').addEventListener('click',()=>selectShareLink());
+$('#shareLink').addEventListener('focus',()=>selectShareLink());
+$('#copyBtn').onclick=async()=>{
+ const inp=$('#shareLink');
+ const text=(inp.value||'').trim()||(myProfile?location.origin+'/'+myProfile.username:'');
+ if(!text){showToast(t('copyFail'),false);return}
+ inp.value=text;
+ const ok=await copyTextRobust(text);
+ const msg=$('#saveMsg');
+ if(ok){msg.className='msg ok';msg.textContent=t('copied');showToast(t('copied'));}
+ else{msg.className='msg bad';msg.textContent=t('copyFail');showToast(t('copyFail'),false);}};
+
+/* ===== public profile route: /username or ?u=username ===== */
+function routeUsername(){
+ const q=new URLSearchParams(location.search).get('u');
+ if(q)return q.trim().toLowerCase();
+ const seg=location.pathname.replace(/^\/+|\/+$/g,'');
+ if(seg&&!seg.includes('/')&&seg!=='index.html')return decodeURIComponent(seg).toLowerCase();
+ return null;}
+async function loadPublic(username){
+ document.documentElement.classList.add('public-mode');
+ show('public');$('#stagePublic').innerHTML='<div class="profile"><p class="muted">Loading…</p></div>';
+ let{data,error}=await sb.from('profiles').select('*').eq('username',username).maybeSingle();
+ if(!data){ /* alias lookup */
+  const{data:al}=await sb.from('aliases').select('profile_id').eq('alias',username).maybeSingle();
+  if(al){const r=await sb.from('profiles').select('*').eq('id',al.profile_id).maybeSingle();data=r.data}}
+ if(error||!data){$('#nfName').textContent='@'+username;show('notfound');return}
+ publicProfile=data;
+ const c={...structuredClone(DEFAULT_CFG),...(data.config||{})};
+ document.title=(data.display_name||data.username)+' (@'+data.username+') · BioForge';
+ document.documentElement.classList.add('public-mode');
+ const el=$('#stagePublic');el.innerHTML=profileHTML(data,c)
+  +'<div class="public-credit"><a href="/">🐈‍⬛ BioForge</a></div>';startFx(el,c);
+ el.querySelectorAll('[data-click]').forEach(a=>a.addEventListener('click',()=>{
+  sb.from('events').insert({profile_id:data.id,kind:'click',
+   link_id:String(a.dataset.click),referrer:document.referrer.slice(0,500)}).then(()=>{},()=>{});}));
+ const seen='bf-viewed-'+username;
+ if(!sessionStorage.getItem(seen)){sessionStorage.setItem(seen,'1');
+  sb.rpc('bump_view',{p_username:username}).then(()=>{},()=>{});
+  sb.from('events').insert({profile_id:data.id,kind:'view',
+   referrer:document.referrer.slice(0,500)}).then(()=>{},()=>{});}}
+async function loadMyProfile(){if(!me){myProfile=null;return}
+ const{data}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();
+ myProfile=data||null;
+ if(myProfile)cfg={...structuredClone(DEFAULT_CFG),...(myProfile.config||{})};
+ renderAuthArea();}
+
+/* ===== boot ===== */
+(async()=>{
+ $('#claimPrefix').textContent=location.host+'/';
+ applyLang();renderFeatures();renderAuthArea();
+ const{data:{session}}=await sb.auth.getSession();
+ me=session?session.user:null;await loadMyProfile();
+ sb.auth.onAuthStateChange(async(_e,s)=>{me=s?s.user:null;await loadMyProfile()});
+ const u=routeUsername();
+ if(u)loadPublic(u);else show('home');
+})();
+</script></body></html>
