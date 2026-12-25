@@ -1,0 +1,20 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+service_role*
+secret*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build / deploy artifacts
+*.zip
+.netlify/
+node_modules/
+dist/
