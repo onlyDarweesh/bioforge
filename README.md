@@ -90,8 +90,22 @@ LICENSE          MIT
 
 ## 🖼️ Screenshots
 
-<!-- TODO: add screenshots of the homepage, editor and a public profile -->
-_Screenshots coming soon — see the live site: https://getbioforge.netlify.app_
+Live site: https://getbioforge.netlify.app · Example profile:
+https://getbioforge.netlify.app/testing
+
+### Homepage
+![BioForge homepage](docs/screenshots/home.png)
+
+### Public profile (fullscreen template)
+![BioForge public profile](docs/screenshots/profile.png)
+
+### Log in
+![BioForge log in](docs/screenshots/login.png)
+
+### Mobile
+| Mobile homepage | Mobile profile |
+|---|---|
+| ![BioForge mobile homepage](docs/screenshots/mobile-home.png) | ![BioForge mobile profile](docs/screenshots/mobile-profile.png) |
 
 ## 🗺️ Roadmap
 
